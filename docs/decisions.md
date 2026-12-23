@@ -2,6 +2,23 @@
 
 Changes to `plan.md` and choices the plan leaves open, newest first. Each entry gives the reason.
 
+## 2026-12-23: How changes reach the repository
+
+The owner set these rules after Phase 0 was pushed. They replace "Phase work goes on a branch" below, and the plan's line "Commit and push at the end of each session".
+
+**Each feature has its own branch, named `feature/<feature-name>`.**
+Claude Code builds one feature at a time and stops for review after each, never a whole phase in one go.
+
+**The owner commits and pushes.**
+Claude Code leaves its changes uncommitted on the feature branch. This keeps the history consistent and makes a person responsible for every commit.
+
+**No AI co-author lines.**
+AI tools are listed in [AI-USED.md](../AI-USED.md) instead. The owner asked for the `Co-Authored-By: Claude` lines to be removed from the first three commits, so their messages were rewritten. Their files are unchanged.
+
+**CI runs on every pushed branch,** not only on `main` and pull requests. A feature branch shows its result on Linux and Windows as soon as it is pushed.
+
+**STEPS.md is the owner's guide** to setting up and testing the app. Every feature that changes setup, commands or testing updates it on the same branch.
+
 ## 2026-12-23: How the core works
 
 These are choices the plan leaves open. Those marked **Phase 4** must be checked with the CPA, or against the BIR rules, before accreditation work starts.

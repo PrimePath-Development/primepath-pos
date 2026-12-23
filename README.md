@@ -29,7 +29,7 @@ pnpm start
 | `2 coke gcash` | Records an e-wallet payment |
 | `2 candle` | Asks "How much is one candle?" |
 
-Sales stay in memory and are gone when you quit.
+Sales stay in memory and are gone when you quit. [STEPS.md](STEPS.md) has the full setup and test steps, with what you should see at each one.
 
 ## Checks
 
@@ -49,11 +49,13 @@ demo/            the terminal till that `pnpm start` runs, and its sample data
 docs/            decisions.md: every change to the plan, with the reason
 plan.md          the build plan, phase by phase
 features.md      every feature, the gap it fills and when it is done
+STEPS.md         how to set up and test the project, step by step
+AI-USED.md       the AI tools used to build it
 ```
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). AI tools used to build the project are listed in [AI-USED.md](AI-USED.md).
 
 ## Licence
 

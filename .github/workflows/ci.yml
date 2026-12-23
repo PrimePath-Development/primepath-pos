@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # Every pushed branch is checked, so a feature branch shows its result before it is merged.
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
 permissions:

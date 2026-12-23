@@ -87,7 +87,7 @@ Lenovo Legion 5 with an RTX 5050 and Windows 11. It is a personal laptop, so bui
 - Run the 100,000-event speed test once per phase, not on every change.
 - Stop and tell the owner if less than 30 GB is free on the Windows drive.
 - Stop every server, watcher and container before ending a task.
-- Commit and push at the end of each session, so nothing exists only on this laptop.
+- Build each feature on its own branch named `feature/<feature-name>`, one feature at a time, and stop for review after each. Never commit or push: the owner does both, so nothing exists only on this laptop. Never add AI co-author lines; list AI tools in `AI-USED.md`.
 
 ## Hosting
 

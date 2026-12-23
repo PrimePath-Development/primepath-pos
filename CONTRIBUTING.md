@@ -20,6 +20,8 @@ Thank you for helping. This POS will hold real stores' sales records, so it has 
 - **Tests first.** Write the test, watch it fail, then write the code that makes it pass. A test should name the bug it catches and compare against values worked out by hand, not by the code under test.
 - **All three checks pass.** `pnpm test`, `pnpm typecheck` and `pnpm lint` must pass. CI runs them on Linux and Windows.
 - **Record decisions.** A change to the plan, or a choice the plan leaves open, goes in [docs/decisions.md](docs/decisions.md) with the reason.
+- **One feature per branch.** Name it `feature/<feature-name>`, such as `feature/credit-list`.
+- **AI tools are listed, not credited as authors.** If an AI tool helped, add it to [AI-USED.md](AI-USED.md) and leave AI co-author lines out of your commits.
 - **Tax and BIR rules are never guessed.** If a rate, a report layout or a legal wording is unclear, open an issue and ask. Don't pick one.
 
 ## Rules for code
