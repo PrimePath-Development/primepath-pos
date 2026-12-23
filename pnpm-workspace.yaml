@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+
+# At most 4 packages build or check at the same time (plan.md, "Limits for Claude Code").
+workspaceConcurrency: 4

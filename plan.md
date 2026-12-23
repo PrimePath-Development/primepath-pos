@@ -154,7 +154,7 @@ Ask one plain question at a time. Never show an error code.
 
 ## Phase 0: Foundation
 
-- [ ] Check the Node.js, pnpm and Git versions, and the free disk space
+- [x] Check the Node.js, pnpm and Git versions, and the free disk space
 - [ ] Make every script work on both Windows and Linux: no Bash-only commands, and a `.gitattributes` file that keeps LF line endings
 - [ ] Create the workspace, TypeScript settings, linting, tests and GitHub Actions
 - [ ] Move `pos/line.ts` and `pos/till.ts` into `packages/core`, with any tests the zip includes
