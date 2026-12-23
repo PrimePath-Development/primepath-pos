@@ -169,7 +169,7 @@ The prototype was dropped, but the new code must not repeat these problems. Tick
 ## Phase 1: The till app
 
 - [ ] Build the React screen around the sale line (E1, N1): one input, items, total, one question, most-sold buttons, cancel last sale, close the day
-- [ ] Write the in-memory and IndexedDB `Store` versions, and one shared test suite for every version
+- [x] Write the in-memory and IndexedDB `Store` versions, and one shared test suite for every version
 - [ ] Add cash movements and the credit list: balances, partial payments, limits, due dates, shareable statement (L1, T1)
 - [ ] Add first-run setup: store name, till number, owner PIN
 - [ ] Add a product list with edit, barcode, aliases and CSV import and export. Price changes never affect past sales

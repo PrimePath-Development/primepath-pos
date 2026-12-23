@@ -6,7 +6,7 @@ An open-source, offline-first point of sale for small Philippine stores. The cas
 
 ## Status
 
-Phase 1 of [plan.md](plan.md) is under way. Phase 0 built the core, which reads sale lines and records sales, voids and closings, with tests for every rule it controls. The till web app now sells from one sale line, but keeps sales in memory only until storage is added. [features.md](features.md) lists every planned feature and the gap it fills.
+Phase 1 of [plan.md](plan.md) is under way. Phase 0 built the core, which reads sale lines and records sales, voids and closings, with tests for every rule it controls. The till web app sells from one sale line and keeps its sales, prices and customers in the browser, so they survive a reload. [features.md](features.md) lists every planned feature and the gap it fills.
 
 ## Try it
 
@@ -29,7 +29,7 @@ pnpm start
 | `2 coke gcash` | Records an e-wallet payment |
 | `2 candle` | Asks "How much is one candle?" |
 
-The till starts with no products, so it asks each item's price once. For now, sales and prices are gone when the page reloads. `pnpm demo` runs the same core in the terminal, with sample products. [STEPS.md](STEPS.md) has the full setup and test steps, with what you should see at each one.
+The till starts with no products, so it asks each item's price once. Sales and prices are saved in the browser and survive a reload. `pnpm demo` runs the same core in the terminal, with sample products. [STEPS.md](STEPS.md) has the full setup and test steps, with what you should see at each one.
 
 ## Checks
 
@@ -44,14 +44,15 @@ GitHub Actions runs all three on Linux and Windows for every push and pull reque
 ## Layout
 
 ```
-apps/till/       the till web app (React), which `pnpm start` runs
-packages/core/   line parser and till: pure TypeScript, no screen, storage or network code
-demo/            the terminal till that `pnpm demo` runs, and its sample data
-docs/            decisions.md: every change to the plan, with the reason
-plan.md          the build plan, phase by phase
-features.md      every feature, the gap it fills and when it is done
-STEPS.md         how to set up and test the project, step by step
-AI-USED.md       the AI tools used to build it
+apps/till/         the till web app (React), which `pnpm start` runs
+packages/core/     line parser and till: pure TypeScript, no screen, storage or network code
+packages/storage/  where a till's records are kept: in memory and in the browser (IndexedDB)
+demo/              the terminal till that `pnpm demo` runs, and its sample data
+docs/              decisions.md: every change to the plan, with the reason
+plan.md            the build plan, phase by phase
+features.md        every feature, the gap it fills and when it is done
+STEPS.md           how to set up and test the project, step by step
+AI-USED.md         the AI tools used to build it
 ```
 
 ## Contributing

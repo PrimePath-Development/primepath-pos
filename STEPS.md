@@ -2,7 +2,7 @@
 
 How to get the project running on this laptop and check that it works. Each feature branch updates this file, so the steps always match the branch you are on.
 
-> **The web app is new and keeps sales in memory only.** Reloading the page loses every sale and every price it learned. IndexedDB storage, which keeps them, comes in the next feature, `feature/store`.
+> **The web app keeps its sales in this browser.** Sales, prices and customers are saved in the browser's own storage (IndexedDB), so they survive a reload or a restart. Each browser keeps a separate till, and clearing the browser's site data deletes it. Export and storage warnings come later in Phase 1.
 
 ## 1. One-time setup
 
@@ -35,7 +35,7 @@ To try a branch, such as a feature that Claude Code built:
 
 ```powershell
 git fetch
-git switch feature/till-screen
+git switch feature/store
 ```
 
 Use `git switch main` to go back.
@@ -58,7 +58,7 @@ pnpm lint
 
 What passing looks like:
 
-- `pnpm test` ends with `Test Files 9 passed` and `Tests 183 passed`. The numbers grow as features are added. Any line with `FAIL` means a test failed.
+- `pnpm test` ends with `Test Files 12 passed` and `Tests 219 passed`. The numbers grow as features are added. Any line with `FAIL` means a test failed.
 - `pnpm typecheck` and `pnpm lint` print the commands they ran and nothing else. Any `error` line means a problem.
 
 Don't merge a branch unless all three pass.
@@ -69,6 +69,7 @@ To run one area's tests, add part of the file name:
 pnpm test rules   # the plan's "Rules that must never break"
 pnpm test line    # the sale line
 pnpm test App     # the till screen
+pnpm test storage # where sales are kept: in memory and in the browser
 ```
 
 `pnpm test:watch` runs the tests again every time a file is saved. Stop it with Ctrl+C.
@@ -81,7 +82,9 @@ pnpm start
 
 When it prints `Local: http://localhost:5173/`, open that address in your browser. If port 5173 is busy, it picks the next one, such as 5174. Use the address it prints.
 
-The till starts with **no products**, like a new store. The first time you sell an item, it asks the price once, then remembers it until you reload the page.
+The till starts with **no products**, like a new store. The first time you sell an item, it asks the price once, then remembers it.
+
+The table below starts from an empty till. If you've tried the app in this browser before, empty it first (see "Start again with an empty till" below), or the invoice numbers carry on from your earlier sales.
 
 Type each line in the **Sale line** box and press Enter:
 
@@ -103,6 +106,23 @@ Also check:
 - A question never appears while you're still typing, only after Enter.
 - Pressing Enter twice quickly saves the sale once. The second invoice number follows the first, with no gap.
 - Everything works with the mouse, and with the keyboard alone: Tab moves between the boxes and buttons.
+
+**Sales survive a reload.** After the table above:
+
+1. Reload the page with F5.
+2. Type `2 coke`. It shows ₱50.00 with no question, because the price was saved.
+3. Press Enter. The invoice number follows the last one before the reload, with no gap.
+
+Closing the browser and opening the address again works the same way.
+
+**Two tabs can't take the same invoice number.**
+
+1. Open the same address in a second tab and save a sale there.
+2. Go back to the first tab and save a sale.
+3. It says "A sale was saved on this till in another tab or window. Reload this page before selling here.", and keeps your line.
+4. Reload that tab and press Enter. The sale saves with the next number.
+
+**Start again with an empty till:** press F12, open the **Application** tab, choose **Storage** on the left, then **Clear site data**. Close the developer tools and reload. This deletes every sale, price and customer the app saved in this browser.
 
 To stop the app, go back to PowerShell and press Ctrl+C.
 
@@ -127,4 +147,6 @@ After you push a branch, open the [Actions page](https://github.com/Iwop-Mag/pri
 | Tests fail, or the page is blank, right after switching branches | Stop the app with Ctrl+C, run `pnpm install`, then `pnpm start` again |
 | `ERR_PNPM_OUTDATED_LOCKFILE` | The branch's lockfile doesn't match its packages. Tell Claude Code which branch |
 | The page shows old behaviour | Reload it with Ctrl+F5 |
+| "The till can't start, because this browser won't let it save sales" | The browser is blocking site data for `localhost`. Allow it in the browser's privacy settings, or try another browser, then reload |
+| Invoice numbers don't start at `001-000000001` | The browser still has sales from an earlier try. Empty the till (step 5) to start again |
 | ₱ shows as `?` or odd characters in the terminal | Use Windows Terminal instead of the old console window |

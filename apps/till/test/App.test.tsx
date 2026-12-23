@@ -1,11 +1,12 @@
-import type { EventLog, Product, SaleEvent } from '@pos/core';
+import type { Product } from '@pos/core';
+import { MemoryStore } from '@pos/storage';
+import type { Store } from '@pos/storage';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/App.tsx';
-import { MemoryLog } from '../src/memory-log.ts';
 import { TillSession } from '../src/session.ts';
-import { countingIds, FailingLog, GatedLog, settle } from './logs.ts';
+import { countingIds, draftOf, FailingStore, firstSale, GatedStore, settle } from './stores.ts';
 
 const words = { credit: ['utang'], ewallet: ['gcash'] };
 const products: Product[] = [
@@ -14,18 +15,18 @@ const products: Product[] = [
   { id: 'p-sky', name: 'Skyflakes', priceCentavos: 1000 },
 ];
 
-async function setUp(log: EventLog = new MemoryLog()) {
-  const session = await TillSession.open(log, { tillNo: '001', userId: 'owner', words, products, newId: countingIds() });
+function openSession(store: Store, newId = countingIds()) {
+  return TillSession.open(store, { tillNo: '001', userId: 'owner', words, newId });
+}
+
+/** Shows the till over a store that has Coke, Coke 1.5 and Skyflakes. */
+async function setUp(store: Store = new MemoryStore()) {
+  await store.saveProducts(products);
+  const session = await openSession(store);
   const user = userEvent.setup();
   render(<App session={session} />);
   const line = screen.getByLabelText<HTMLInputElement>('Sale line');
   return { user, line };
-}
-
-function firstSale(log: MemoryLog): SaleEvent {
-  const event = log.saved[0];
-  if (event?.type !== 'sale') throw new Error('expected a saved sale');
-  return event;
 }
 
 const preview = () => screen.getByRole('region', { name: 'This sale' }).textContent ?? '';
@@ -46,32 +47,32 @@ describe('the till screen', () => {
   });
 
   it('says a sale is saved only after it is stored, then clears the line', async () => {
-    const log = new GatedLog();
-    const { user, line } = await setUp(log);
+    const store = new GatedStore();
+    const { user, line } = await setUp(store);
     await user.type(line, '2 coke{Enter}');
     await settle();
-    expect(log.waiting).toBe(1);
+    expect(store.waiting).toBe(1);
     expect(screen.queryByText(/Saved/)).toBeNull();
 
-    log.release();
+    store.release();
     expect(await screen.findByText('Saved 001-000000001')).toBeTruthy();
     expect(line.value).toBe('');
   });
 
   it('saves one sale when Enter is pressed twice quickly', async () => {
-    const log = new GatedLog();
-    const { user, line } = await setUp(log);
+    const store = new GatedStore();
+    const { user, line } = await setUp(store);
     await user.type(line, '2 coke{Enter}{Enter}');
-    log.release();
+    store.release();
     await screen.findByText('Saved 001-000000001');
     await settle();
-    expect(log.waiting).toBe(0);
-    expect(log.saved).toHaveLength(1);
+    expect(store.waiting).toBe(0);
+    expect(await store.readAll()).toHaveLength(1);
   });
 
   it('asks the price of an unknown item, puts the answer in the line, and returns to the line', async () => {
-    const log = new MemoryLog();
-    const { user, line } = await setUp(log);
+    const store = new MemoryStore();
+    const { user, line } = await setUp(store);
     await user.type(line, '2 candle{Enter}');
     const answer = screen.getByLabelText('How much is one candle?');
     expect(document.activeElement).toBe(answer);
@@ -83,7 +84,7 @@ describe('the till screen', () => {
 
     await user.keyboard('{Enter}');
     await screen.findByText('Saved 001-000000001');
-    expect(firstSale(log).lines[0]).toMatchObject({ name: 'candle', unitCentavos: 1500 });
+    expect((await firstSale(store)).lines[0]).toMatchObject({ name: 'candle', unitCentavos: 1500 });
   });
 
   it('asks again in plain words when the price typed is not an amount', async () => {
@@ -95,8 +96,8 @@ describe('the till screen', () => {
   });
 
   it('asks which reading was meant, and saves the one picked', async () => {
-    const log = new MemoryLog();
-    const { user, line } = await setUp(log);
+    const store = new MemoryStore();
+    const { user, line } = await setUp(store);
     await user.type(line, '2 coke 1.5 skyflakes{Enter}');
     expect(screen.getByText('Did you mean 2 Coke 1.5 and 1 Skyflakes, or 2 Coke and 1.5 Skyflakes?')).toBeTruthy();
 
@@ -106,24 +107,23 @@ describe('the till screen', () => {
 
     await user.keyboard('{Enter}');
     await screen.findByText('Saved 001-000000001');
-    expect(firstSale(log).lines.map((item) => [item.name, item.qtyMilli])).toEqual([
+    expect((await firstSale(store)).lines.map((item) => [item.name, item.qtyMilli])).toEqual([
       ['Coke', 2000],
       ['Skyflakes', 1500],
     ]);
   });
 
   it('keeps the line and says so in plain words when the sale cannot be saved', async () => {
-    const log = new FailingLog();
-    log.failNext = 1;
-    const { user, line } = await setUp(log);
+    const store = new FailingStore();
+    store.failNext = 1;
+    const { user, line } = await setUp(store);
     await user.type(line, '2 coke{Enter}');
     expect((await screen.findByRole('alert')).textContent).toBe('This sale was not saved. Try again.');
     expect(line.value).toBe('2 coke');
   });
 
   it('starts with no products, asks each new price once, and remembers it (the STEPS.md walkthrough)', async () => {
-    const log = new MemoryLog();
-    const session = await TillSession.open(log, { tillNo: '001', userId: 'owner', words, newId: countingIds() });
+    const session = await openSession(new MemoryStore());
     const user = userEvent.setup();
     render(<App session={session} />);
     const line = screen.getByLabelText<HTMLInputElement>('Sale line');
@@ -143,12 +143,42 @@ describe('the till screen', () => {
     expect(await screen.findByText('Saved 001-000000002')).toBeTruthy();
   });
 
+  it('carries on after a reload: the next invoice number, and the prices already typed', async () => {
+    const store = new MemoryStore();
+    const newId = countingIds();
+    const user = userEvent.setup();
+    const before = render(<App session={await openSession(store, newId)} />);
+    await user.type(screen.getByLabelText('Sale line'), '1 candle @15{Enter}');
+    await screen.findByText('Saved 001-000000001');
+    before.unmount();
+
+    render(<App session={await openSession(store, newId)} />);
+    await user.type(screen.getByLabelText('Sale line'), '2 candle');
+    expect(preview()).toContain('₱30.00');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByText('Saved 001-000000002')).toBeTruthy();
+  });
+
+  it('says to reload when another tab or window saved a sale on this till first', async () => {
+    const store = new MemoryStore();
+    const { user, line } = await setUp(store);
+    const otherTab = await openSession(store);
+    await otherTab.sell(draftOf(otherTab, '1 coke'));
+
+    await user.type(line, '2 coke{Enter}');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'A sale was saved on this till in another tab or window. Reload this page before selling here.',
+    );
+    expect(line.value).toBe('2 coke');
+    expect(await store.readAll()).toHaveLength(1);
+  });
+
   it('does nothing when Enter is pressed on an empty line', async () => {
-    const log = new MemoryLog();
-    const { user, line } = await setUp(log);
+    const store = new MemoryStore();
+    const { user, line } = await setUp(store);
     await user.type(line, '{Enter}');
     await settle();
-    expect(log.saved).toHaveLength(0);
+    expect(await store.readAll()).toHaveLength(0);
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });

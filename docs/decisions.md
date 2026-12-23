@@ -2,6 +2,26 @@
 
 Changes to `plan.md` and choices the plan leaves open, newest first. Each entry gives the reason.
 
+## 2026-12-23: Phase 1, feature/store
+
+**`packages/storage` holds the `Store` interface**, with an in-memory version and an IndexedDB version. Both pass one shared test suite, `test/contract.ts`. SQLite in Phase 2 must pass the same suite. A Store keeps one till's events, plus the products and customers that sales refer to. It extends the core's `EventLog`, so the core is unchanged.
+
+**The store refuses an event that doesn't follow the last saved one**, by number and by hash link. The check and the save happen in one write transaction. Two tabs of the web app share one database, and each has its own copy of the till's state, so without this check both could save the same invoice number (rules 5 and 7). The tab that fell behind is told to reload. Allowing only one open tab, for example with the browser's Web Locks, isn't needed to keep the records right. It can be added later if owners find the message confusing.
+
+**Every write asks for strict durability.** Without that option, a browser may report a write as finished before it reaches the disk. The till says "Saved" only after the write finishes (rule 3).
+
+**New items and customers are saved before the sale, not after it.** This changes how the till screen worked. A saved sale must never refer to an item or customer the till doesn't have. An item or customer saved without a sale does no harm. If the sale then fails, trying again reuses them by name instead of adding them twice.
+
+**If the browser won't open its storage, the till doesn't start.** It explains why and shows no sale line. It never falls back to memory, because nothing can sell without recording (rule 9).
+
+**One database, `pos`, holds one till.** An event's number is its key. A restore that gives the till a new number (R5, R6, Phase 2) will need its own database or a new key.
+
+**A newer version of the app can upgrade the database while an older tab is open.** The older tab closes its connection, and its saves fail until it is reloaded.
+
+**IndexedDB is tested in Node with `fake-indexeddb`** (Apache-2.0). Tests in a real browser come with Playwright in `feature/offline-demo`. Until then, this feature was checked once in headless Edge with a script: a sale, a reload, the next invoice number, and a second tab. The script was not kept.
+
+**Not in this feature:** asking the browser for persistent storage, and warning when storage runs low (R2), come with `feature/records`. A private window keeps its sales only until it is closed, and those warnings should cover that case.
+
 ## 2026-12-23: Phase 1, feature/till-screen
 
 The first Phase 1 feature is the till web app's sale line. Storage, setup and the other parts of the Phase 1 screen come in their own feature branches. The owner chose the screen first and storage second.

@@ -1,5 +1,5 @@
 // A till in the terminal, for trying the core before the Phase 1 app exists.
-// Run it with `pnpm start`. Sales are kept in memory only and are gone when it stops.
+// Run it with `pnpm demo`. Sales are kept in memory only and are gone when it stops.
 
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';

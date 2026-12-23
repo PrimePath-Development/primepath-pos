@@ -2,12 +2,23 @@
 
 import { applyAnswer, formatPesos, formatQuantity, TillError } from '@pos/core';
 import type { Question, SaleDraft, SaleEvent } from '@pos/core';
+import { StoreError } from '@pos/storage';
 import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { TillSession } from './session.ts';
 
 function describe(draft: SaleDraft): string {
   return draft.lines.map((line) => `${formatQuantity(line.qtyMilli)} ${line.name}`).join(' and ');
+}
+
+/** Why a sale wasn't saved, in plain words. */
+function notSaved(error: unknown): string {
+  if (error instanceof TillError) return error.message;
+  if (error instanceof StoreError && error.problem === 'out-of-order') {
+    // This page's till is behind: trying again would fail again until it re-reads the records.
+    return 'A sale was saved on this till in another tab or window. Reload this page before selling here.';
+  }
+  return 'This sale was not saved. Try again.';
 }
 
 export function App({ session }: { session: TillSession }) {
@@ -47,7 +58,7 @@ export function App({ session }: { session: TillSession }) {
       setChosen(null);
       setAsking(null);
     } catch (error) {
-      setProblem(error instanceof TillError ? error.message : 'This sale was not saved. Try again.');
+      setProblem(notSaved(error));
     } finally {
       savingNow.current = false;
       setSaving(false);

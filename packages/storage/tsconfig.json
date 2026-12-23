@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // DOM for the IndexedDB types. No Node.js types: the stores run in a browser or an app's web view.
+    "lib": ["ES2022", "DOM"],
+    "types": []
+  },
+  "include": ["src", "test"]
+}
