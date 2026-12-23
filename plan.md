@@ -13,7 +13,7 @@ Based on Part B of the "Projects phase 1" document (BIR rules last checked there
 - Tick tasks here as they are finished. Record any change to the plan in `docs/decisions.md`, with the reason.
 - If a tax or BIR rule is unclear, ask. Never guess a rate, a report layout or a legal wording.
 - Use current stable versions and commit the lockfile. Only add dependencies under MIT, Apache-2.0, BSD or ISC licences.
-- `legacy/phase1-core/` is read-only reference code. Copy from it, never edit it.
+- There is no legacy code. The prototype was dropped and everything is written from scratch (see `docs/decisions.md`).
 
 ## Rules that must never break
 
@@ -124,7 +124,6 @@ packages/
   printing/    receipt layout and printer drivers
   lang/        one small file per language: item words and payment words such as "utang"
 infra/         docker-compose.yml, backup and restore scripts
-legacy/phase1-core/   the unzipped prototype
 docs/          decisions.md, bir-checklist.md, printers.md, data-format.md
 ```
 
@@ -140,12 +139,14 @@ docs/          decisions.md, bir-checklist.md, printers.md, data-format.md
 
 Ask one plain question at a time. Never show an error code.
 
-## Problems to fix in the prototype
+## Problems the prototype had
 
-- [ ] **Scanned barcodes don't sell.** `4800016644290` is read as a quantity, so nothing is added. Match barcodes to products before treating a number as a quantity. `3 4800016644290` should sell three.
-- [ ] **Product names with numbers are misread.** With both "coke" and "coke 1.5" in the list, `2 coke 1.5 200` sells two regular cokes with no warning. Try the longest matching product name first, and ask when it is still unclear.
+The prototype was dropped, but the new code must not repeat these problems. Tick each one when the phase that builds that part handles it.
+
+- [x] **Scanned barcodes don't sell.** `4800016644290` is read as a quantity, so nothing is added. Match barcodes to products before treating a number as a quantity. `3 4800016644290` should sell three.
+- [x] **Product names with numbers are misread.** With both "coke" and "coke 1.5" in the list, `2 coke 1.5 200` sells two regular cokes with no warning. Try the longest matching product name first, and ask when it is still unclear.
 - [ ] **Credit can't be paid back.** Add a `credit_payment` event so balances go down and cash received is counted in the drawer. Suggested line: `bayad Aling Nena 50`.
-- [ ] **Customer names are saved inside sales events**, so they can't be deleted when a customer asks. Store only a customer ID in the event (T1).
+- [x] **Customer names are saved inside sales events**, so they can't be deleted when a customer asks. Store only a customer ID in the event (T1).
 - [ ] **Cash taken out or added isn't recorded.** Add a `cash_move` event with a reason, and include it in the expected drawer cash.
 - [ ] **Every action reads the whole event history.** Add indexed lookups and start readings from the last closing, with the same results.
 - [ ] **The till number `001` and user `owner` are fixed in the code.** Make them part of setup.
@@ -156,12 +157,12 @@ Ask one plain question at a time. Never show an error code.
 
 - [x] Check the Node.js, pnpm and Git versions, and the free disk space
 - [ ] Make every script work on both Windows and Linux: no Bash-only commands, and a `.gitattributes` file that keeps LF line endings
-- [ ] Create the workspace, TypeScript settings, linting, tests and GitHub Actions
-- [ ] Move `pos/line.ts` and `pos/till.ts` into `packages/core`, with any tests the zip includes
-- [ ] Add tests for every rule above that the core controls, and for every line in the sale line table
-- [ ] Add a test that alters a saved event and confirms `firstBroken()` finds it
-- [ ] Fix the two parser problems, tests first
-- [ ] Add a one-command start, sample data and a contributor guide (O6)
+- [x] Create the workspace, TypeScript settings, linting, tests and GitHub Actions
+- [x] Write the line parser and the till in `packages/core` from scratch, tests first
+- [x] Add tests for every rule above that the core controls, and for every line in the sale line table
+- [x] Add a test that alters a saved event and confirms `firstBroken()` finds it
+- [x] Handle the two parser problems (barcodes, and product names with numbers), tests first
+- [x] Add a one-command start, sample data and a contributor guide (O6)
 
 **Done when:** `pnpm test`, `pnpm typecheck` and `pnpm lint` pass on a clean clone, and the core has no screen, storage or network imports.
 
@@ -179,7 +180,7 @@ Ask one plain question at a time. Never show an error code.
 
 **Done when:** a new user can make a sale within 60 seconds of opening the app, everything works with the network off (R1), and a sale still takes under 200 ms with 100,000 saved events.
 
-> **Checkpoint A: store test (people, not code).** The team tests in five small stores for 14 days. Continue only if at least three owners are still using it. Otherwise, change the design first. This can start now with the prototype.
+> **Checkpoint A: store test (people, not code).** The team tests in five small stores for 14 days. Continue only if at least three owners are still using it. Otherwise, change the design first. This starts once the Phase 1 web demo is published.
 
 ## Phase 2: Android, Windows and printing
 

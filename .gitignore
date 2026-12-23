@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Local scratch space, such as a clean clone for checking a release
+.tmp/
+
 # Build and test output
 dist/
 coverage/

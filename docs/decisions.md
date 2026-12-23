@@ -2,6 +2,59 @@
 
 Changes to `plan.md` and choices the plan leaves open, newest first. Each entry gives the reason.
 
+## 2026-12-23: How the core works
+
+These are choices the plan leaves open. Those marked **Phase 4** must be checked with the CPA, or against the BIR rules, before accreditation work starts.
+
+**Quantities are whole thousandths.**
+1.5 is stored as `1500`, so quantities, like money, are always integers and floating-point errors can't occur. Three decimal places is enough for 1 gram of a kilo. A quantity with more decimals is refused.
+
+**A line total rounds half up.** **Phase 4**
+Price times quantity is rounded once per line to whole centavos. Half a centavo or more rounds up. The sale total adds the rounded lines. Ask the CPA whether the BIR expects another rounding method.
+
+**The lifetime total adds every sale and is never reduced.** **Phase 4**
+Voids are counted separately and never subtracted from it, and closings don't reset it (rule 2). Check that this matches the BIR's accumulated grand total.
+
+**Invoice numbers look like `001-000000042`.** **Phase 4**
+They use a three-digit till number and a nine-digit count. Only sales take numbers. Voids and closings don't. After `999999999` the till refuses to sell rather than print a wrong number. Check whether voids need their own number series.
+
+**Business days are Asia/Manila calendar days, at a fixed UTC+8.**
+The Philippines has had no daylight saving since 1978, so no time zone data is needed.
+- A day never goes backwards and never lands on a closed day, whatever the device clock says. A sale after closing belongs to the next day, even on the same date.
+- A closing covers everything since the previous closing. It is refused while the clock is on or before the last closed day. This stops a double tap from closing tomorrow, and it shows when the clock was turned back.
+
+**Voids after closing are allowed for now.**
+They count in the open day, and the closed day's totals never change. Requiring the owner's approval comes in Phase 3, as the plan says.
+
+**The event chain uses SHA-256 over canonical JSON.**
+Keys are sorted and only whole numbers are allowed, so the same event always gives the same hash. The hash comes from `@noble/hashes` (MIT, audited, no dependencies of its own), the core's only dependency, so the core needs no browser or Node.js crypto. `firstBroken()` reports an event that was changed, or one that no longer follows the event before it (an event was removed, added or moved).
+
+The chain can't show that the newest events were cut off the end. The closing code (T2, Phase 3) covers that.
+
+**Events hold only a customer ID, never a name (T1).**
+The sale event's format is permanent once real stores use it, so it is right from the first version.
+
+**The till works out its state once, when it opens.**
+After that, each action updates the state from the one event it saves. Nothing reads the whole history again. Indexed storage and readings that start from the last closing come in Phase 1.
+
+**The parser tries every reading of the line.**
+- A number can be a quantity, the start of a product name ("555 sardines") or, at the end, the amount received. Product names are tried longest first.
+- A run of 8 to 14 digits is a barcode, never a quantity. An unknown barcode gets a question. Learning its name and price comes in Phase 5.
+- Readings whose cash can't pay the total are dropped. If more than one reading is left, the parser asks which was meant.
+- Payment words such as "utang" and "gcash" are passed in, so the core holds no language. `packages/lang` will provide them from Phase 1.
+
+**The one-command start is a terminal till.**
+`pnpm start` runs `demo/till.ts` with Node.js, which reads TypeScript directly, so there is no build step. It uses sample products whose barcodes start with 20, a range kept for in-store use. The Phase 1 till app replaces it as the one-command start.
+
+## 2026-12-23: The prototype is dropped
+
+**The core is written from scratch, with no code from the prototype.**
+The owner judged the prototype's code completely unreliable. Phase 0 now writes the line parser and the till in `packages/core`, tests first, instead of moving `pos/line.ts` and `pos/till.ts`. `legacy/phase1-core/` will not exist.
+
+The list of the prototype's problems stays in `plan.md`, renamed "Problems the prototype had". The new code must not repeat them, and each is ticked in the phase that builds that part.
+
+Checkpoint A was going to start with the prototype. It now starts once the Phase 1 web demo is published.
+
 ## 2026-12-23: Phase 0 setup
 
 **Phases 0 to 7 run directly on Windows, in `C:\dev\pos`.**
