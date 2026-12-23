@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
@@ -23,6 +24,10 @@ export default defineConfig(
   {
     files: ['**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    files: ['apps/till/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
   },
 
   // The core is pure TypeScript: no screen, storage or network code (plan.md, "Repository layout").

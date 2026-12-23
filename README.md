@@ -6,7 +6,7 @@ An open-source, offline-first point of sale for small Philippine stores. The cas
 
 ## Status
 
-Phase 0 of [plan.md](plan.md) is done: the core, which reads sale lines and records sales, voids and closings, with tests for every rule it controls. There is no app yet. The till app comes in Phase 1. [features.md](features.md) lists every planned feature and the gap it fills.
+Phase 1 of [plan.md](plan.md) is under way. Phase 0 built the core, which reads sale lines and records sales, voids and closings, with tests for every rule it controls. The till web app now sells from one sale line, but keeps sales in memory only until storage is added. [features.md](features.md) lists every planned feature and the gap it fills.
 
 ## Try it
 
@@ -19,7 +19,7 @@ pnpm install
 pnpm start
 ```
 
-`pnpm start` opens a till in the terminal with some sample products. Type sale lines such as these:
+`pnpm start` runs the till web app. Open the address it prints, such as `http://localhost:5173/`, and type sale lines such as these, pressing Enter after each:
 
 | Line | What happens |
 |---|---|
@@ -29,7 +29,7 @@ pnpm start
 | `2 coke gcash` | Records an e-wallet payment |
 | `2 candle` | Asks "How much is one candle?" |
 
-Sales stay in memory and are gone when you quit. [STEPS.md](STEPS.md) has the full setup and test steps, with what you should see at each one.
+The till starts with no products, so it asks each item's price once. For now, sales and prices are gone when the page reloads. `pnpm demo` runs the same core in the terminal, with sample products. [STEPS.md](STEPS.md) has the full setup and test steps, with what you should see at each one.
 
 ## Checks
 
@@ -44,8 +44,9 @@ GitHub Actions runs all three on Linux and Windows for every push and pull reque
 ## Layout
 
 ```
+apps/till/       the till web app (React), which `pnpm start` runs
 packages/core/   line parser and till: pure TypeScript, no screen, storage or network code
-demo/            the terminal till that `pnpm start` runs, and its sample data
+demo/            the terminal till that `pnpm demo` runs, and its sample data
 docs/            decisions.md: every change to the plan, with the reason
 plan.md          the build plan, phase by phase
 features.md      every feature, the gap it fills and when it is done

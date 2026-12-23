@@ -2,7 +2,7 @@
 
 How to get the project running on this laptop and check that it works. Each feature branch updates this file, so the steps always match the branch you are on.
 
-> **There is no web app yet.** Phase 1 builds it. Until then, you test the core with the checks in step 4 and the terminal till in step 5. Step 6 will describe the web app once it exists.
+> **The web app is new and keeps sales in memory only.** Reloading the page loses every sale and every price it learned. IndexedDB storage, which keeps them, comes in the next feature, `feature/store`.
 
 ## 1. One-time setup
 
@@ -35,7 +35,7 @@ To try a branch, such as a feature that Claude Code built:
 
 ```powershell
 git fetch
-git switch feature/steps-guide
+git switch feature/till-screen
 ```
 
 Use `git switch main` to go back.
@@ -58,8 +58,8 @@ pnpm lint
 
 What passing looks like:
 
-- `pnpm test` ends with `Test Files 6 passed` and `Tests 148 passed`. The numbers grow as features are added. Any line with `FAIL` means a test failed.
-- `pnpm typecheck` and `pnpm lint` print the command they ran and nothing else. Any `error` line means a problem.
+- `pnpm test` ends with `Test Files 9 passed` and `Tests 183 passed`. The numbers grow as features are added. Any line with `FAIL` means a test failed.
+- `pnpm typecheck` and `pnpm lint` print the commands they ran and nothing else. Any `error` line means a problem.
 
 Don't merge a branch unless all three pass.
 
@@ -68,45 +68,51 @@ To run one area's tests, add part of the file name:
 ```powershell
 pnpm test rules   # the plan's "Rules that must never break"
 pnpm test line    # the sale line
+pnpm test App     # the till screen
 ```
 
 `pnpm test:watch` runs the tests again every time a file is saved. Stop it with Ctrl+C.
 
-## 5. Try the till in the terminal
+## 5. Try the web app
 
 ```powershell
 pnpm start
 ```
 
-It opens a till with sample products. Type these lines, pressing Enter after each:
+When it prints `Local: http://localhost:5173/`, open that address in your browser. If port 5173 is busy, it picks the next one, such as 5174. Use the address it prints.
+
+The till starts with **no products**, like a new store. The first time you sell an item, it asks the price once, then remembers it until you reload the page.
+
+Type each line in the **Sale line** box and press Enter:
 
 | Type | What you should see |
 |---|---|
-| `2 coke 1 skyflakes 100` | 2 Coke ₱50.00, 1 Skyflakes ₱10.00, total ₱60.00, change ₱40.00, saved as `001-000000001` |
-| `2 candle`, then `15` | It asks "How much is one candle?", adds candle at ₱15.00 and sells two for ₱30.00 |
-| `2 coke 1.5 skyflakes`, then `1` | It asks which you meant, lists both, and sells the one you pick |
-| `1 coke 10`, then `50` | It says the total is ₱25.00 and asks how much the customer gave. Change ₱25.00 |
-| `3 itlog utang Aling Nena` | ₱27.00 on credit, with a customer number instead of her name |
-| `2 coke gcash` | ₱50.00, paid by gcash |
-| `0.5 bigas` | Half a kilo of rice, ₱26.00 |
-| `3 2000000000022` | A scanned barcode: 3 Skyflakes, ₱30.00 |
+| `2 coke 1 skyflakes 100` | It asks "How much is one coke?". Type `25` and press Enter. The line becomes `2 coke @25 1 skyflakes 100` and the cursor goes back to it |
+| Enter again | It asks "How much is one skyflakes?". Type `10`, then Enter |
+| *(nothing more to type)* | Below the line: 2 coke ₱50.00, 1 skyflakes ₱10.00, Total ₱60.00, Received ₱100.00, Change ₱40.00. The button says **Save sale** |
+| Enter again | "Saved 001-000000001", and the line clears for the next sale |
+| `2 coke` | Coke is known now, so it shows ₱50.00 while you type, with no question. Enter saves it as `001-000000002` |
+| `1 kandila @15` | A new item with its price: ₱15.00 straight away. Enter saves it. After that, `2 kandila` shows ₱30.00 |
+| `3 kandila utang Aling Nena` | "On credit for Aling Nena". The saved sale keeps a customer number, not her name |
+| `2 coke gcash` | "Paid by gcash" |
+| `1 coke 10`, then Enter | "The total is ₱25.00. How much did the customer give?" Type `50` and press Enter. The change shows ₱25.00 |
+| `2 candle`, then Enter, then `abc` | "Type an amount, such as 15 or 15.50." Nothing changes until you type a price |
 
-Then try these commands:
+Also check:
 
-| Type | What you should see |
-|---|---|
-| `void 001-000000001 wrong item` | Voided, with the reason |
-| `void 001-000000002` | It asks why the sale is being voided, and doesn't void it |
-| `totals` | Sales, voids and net since the last closing, and the lifetime total |
-| `check` | "All … records check out." |
-| `close` | The day's totals. Typing `close` again is refused, because the day is already closed |
-| `quit` | Leaves the till |
+- A question never appears while you're still typing, only after Enter.
+- Pressing Enter twice quickly saves the sale once. The second invoice number follows the first, with no gap.
+- Everything works with the mouse, and with the keyboard alone: Tab moves between the boxes and buttons.
 
-Sales are kept in memory only, and are gone when you quit.
+To stop the app, go back to PowerShell and press Ctrl+C.
 
-## 6. The web app
+## 6. Try the core in the terminal
 
-Not built yet. When Phase 1 adds it, this step will explain how to start it, open it in the browser, make a sale and test it with the network off.
+```powershell
+pnpm demo
+```
+
+The same core in a terminal, with sample products already set up (Coke, Coke 1.5, Skyflakes, 555 Sardines, Bigas and others) and barcodes. It also has `void`, `totals`, `close` and `check` commands, which the web app doesn't have yet. Type `help` to see them and `quit` to leave.
 
 ## 7. Check CI on GitHub
 
@@ -118,6 +124,7 @@ After you push a branch, open the [Actions page](https://github.com/Iwop-Mag/pri
 |---|---|
 | `pnpm` is not recognized | Run `npm install -g pnpm`, then open a new terminal |
 | Errors about the Node.js version | `node --version` should print v26. If it doesn't, run `nvm use 26` as administrator |
-| Tests fail right after switching branches | Run `pnpm install` again |
+| Tests fail, or the page is blank, right after switching branches | Stop the app with Ctrl+C, run `pnpm install`, then `pnpm start` again |
 | `ERR_PNPM_OUTDATED_LOCKFILE` | The branch's lockfile doesn't match its packages. Tell Claude Code which branch |
-| ₱ shows as `?` or odd characters | Use Windows Terminal instead of the old console window |
+| The page shows old behaviour | Reload it with Ctrl+F5 |
+| ₱ shows as `?` or odd characters in the terminal | Use Windows Terminal instead of the old console window |

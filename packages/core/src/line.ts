@@ -306,3 +306,36 @@ function choose(readings: Reading[], stuckWord: string): LineResult {
 
   return { kind: 'question', question: ask.word(stuckWord) };
 }
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * The sale line after the cashier answers a question, ready to be read again. Null if the
+ * answer doesn't fit the question, or if the question isn't answered by typing (choose,
+ * an unknown barcode or a word not understood).
+ */
+export function applyAnswer(line: string, question: Question, answer: string): string | null {
+  const typed = answer.trim();
+  switch (question.kind) {
+    case 'price': {
+      if (parsePesos(typed) === null) return null;
+      // The item's words as whole words, with any spacing between them.
+      const words = question.name.trim().split(/\s+/).map(escapeRegExp).join('\\s+');
+      const item = new RegExp(`(^|[\\s,])(${words})(?=[\\s,]|$)`, 'i').exec(line);
+      if (!item) return null;
+      const end = item.index + item[0].length;
+      return `${line.slice(0, end)} @${typed}${line.slice(end)}`;
+    }
+    case 'notEnough':
+      if (parsePesos(typed) === null) return null;
+      return `${line.trimEnd().replace(/\S+$/, '')}${typed}`;
+    case 'customer':
+      return typed ? `${line.trimEnd()} ${typed}` : null;
+    case 'choose':
+    case 'unknownBarcode':
+    case 'notUnderstood':
+      return null;
+  }
+}

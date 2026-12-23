@@ -2,6 +2,28 @@
 
 Changes to `plan.md` and choices the plan leaves open, newest first. Each entry gives the reason.
 
+## 2026-12-23: Phase 1, feature/till-screen
+
+The first Phase 1 feature is the till web app's sale line. Storage, setup and the other parts of the Phase 1 screen come in their own feature branches. The owner chose the screen first and storage second.
+
+**`pnpm start` now runs the web app.** The terminal till moved to `pnpm demo`, as planned when it was added.
+
+**A question appears only after Enter.** While the cashier types, the screen shows the sale if the line reads as one, and nothing otherwise. Asking as they type would flash questions such as "How much is one c?" on the way to "coke".
+
+**Answering a question rewrites the line.** The price becomes `@15` after the item, the amount received replaces the last amount, and the customer's name follows `utang`. The cashier sees the line the till will save, then presses Enter. `applyAnswer()` in the core does this, so every screen answers questions the same way.
+
+**The till starts with no products** (N1). The first sale of an item asks its price, and the item joins the product list once the sale is saved. Product names that contain numbers, such as "Coke 1.5", can't be added from the sale line while "Coke" exists. The product list feature adds them.
+
+**Temporary until their own features:**
+- Sales are kept in memory, until `feature/store` adds IndexedDB.
+- The till number `001` and the user `owner` are fixed, until `feature/first-run-setup`.
+- The payment words live in `apps/till/src/words.ts`, until `packages/lang` is created.
+- Customer names are kept in memory only, until the credit list feature. Sales hold only the customer's ID (T1).
+
+**Screen tests run in jsdom**, with Testing Library, which simulates typing and clicking. Tests in a real browser, including the offline test, come with Playwright in `feature/offline-demo`.
+
+**`@vitejs/plugin-react` is pinned to `~6.3.1`.** pnpm 12 refuses any package released in the last 24 hours, and 6.4.0 was a day old. Installing it added an exception to `pnpm-workspace.yaml`. 6.3.1 does the same job for this app, so the policy stays as it is and there's no exception. The range can go back to `^6.4.0` in a later feature.
+
 ## 2026-12-23: How changes reach the repository
 
 The owner set these rules after Phase 0 was pushed. They replace "Phase work goes on a branch" below, and the plan's line "Commit and push at the end of each session".

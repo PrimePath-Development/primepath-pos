@@ -3,7 +3,7 @@
 export { firstBroken, GENESIS } from './chain.ts';
 export type { BrokenLink } from './chain.ts';
 export { manilaDay } from './days.ts';
-export { createCatalog, parseLine } from './line.ts';
+export { applyAnswer, createCatalog, parseLine } from './line.ts';
 export type {
   Catalog,
   DraftLine,

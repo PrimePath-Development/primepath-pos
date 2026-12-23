@@ -2,7 +2,7 @@
 
 Follow `plan.md`. Before coding, read these parts of it: "How to work through this plan", "Rules that must never break", "Development machine" and the current phase. Then read that phase's rows in `features.md`.
 
-**Current phase: 0.** Update this line only after the phase is approved.
+**Current phase: 1.** Update this line only after the phase is approved.
 
 ## Limits on this machine
 

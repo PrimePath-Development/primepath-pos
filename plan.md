@@ -156,7 +156,7 @@ The prototype was dropped, but the new code must not repeat these problems. Tick
 ## Phase 0: Foundation
 
 - [x] Check the Node.js, pnpm and Git versions, and the free disk space
-- [ ] Make every script work on both Windows and Linux: no Bash-only commands, and a `.gitattributes` file that keeps LF line endings
+- [x] Make every script work on both Windows and Linux: no Bash-only commands, and a `.gitattributes` file that keeps LF line endings
 - [x] Create the workspace, TypeScript settings, linting, tests and GitHub Actions
 - [x] Write the line parser and the till in `packages/core` from scratch, tests first
 - [x] Add tests for every rule above that the core controls, and for every line in the sale line table

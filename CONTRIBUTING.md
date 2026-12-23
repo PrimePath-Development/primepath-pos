@@ -10,7 +10,8 @@ Thank you for helping. This POS will hold real stores' sales records, so it has 
 
    ```sh
    pnpm install
-   pnpm start      # a till in the terminal, with sample products
+   pnpm start      # the till web app, at the address it prints
+   pnpm demo       # the core in the terminal, with sample products
    pnpm test
    ```
 

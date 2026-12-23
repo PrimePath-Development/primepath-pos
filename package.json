@@ -10,7 +10,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node demo/till.ts",
+    "start": "pnpm --filter @pos/till dev",
+    "demo": "node demo/till.ts",
     "typecheck": "tsc --noEmit && pnpm -r typecheck",
     "lint": "eslint .",
     "test": "vitest run",
@@ -20,6 +21,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
