@@ -1,9 +1,0 @@
-{
-  // Files at the root of the repository: the terminal demo and tool settings.
-  // Each package has its own tsconfig.json.
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["node"]
-  },
-  "include": ["demo", "vitest.config.ts"]
-}
